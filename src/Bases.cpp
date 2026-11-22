@@ -82,7 +82,7 @@ namespace isl
 			if (!fs::is_directory(root, ec))
 				return;
 
-			static const std::regex re{ R"("light"\s*:\s*"([^"]+)")" };
+			static const std::regex re{ R"re("light"\s*:\s*"([^"]+)")re" };
 			for (auto it = fs::recursive_directory_iterator(root, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
 				if (!it->is_regular_file(ec) || it->path().extension() != ".json")
 					continue;
