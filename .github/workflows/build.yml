@@ -1,0 +1,37 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: lukka/get-cmake@latest
+
+      - uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: ee12231b20c95013c6638d845d04c91559a1d1ff
+
+      - name: Configure
+        run: cmake --preset release
+
+      - name: Build
+        run: cmake --build --preset release
+
+      - name: Stage
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/SKSE/Plugins | Out-Null
+          Copy-Item build/Release/EnderalISL.dll dist/SKSE/Plugins/
+          Copy-Item build/Release/EnderalISL.pdb dist/SKSE/Plugins/
+          Copy-Item EnderalISL.ini dist/SKSE/Plugins/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnderalISL
+          path: dist
