@@ -56,19 +56,14 @@ namespace isl
 			if (a_fadeOffset == 0.0f && std::fabs(a_radius - a_base.radius) < 0.5f)
 				return false;
 
-			const auto& s = GetSettings();
-			const auto  flags = a_ligh->data.flags.underlying();
 			const float F = a_base.fade + a_fadeOffset;
-
-			Params p{};
-			if (Solve(F, a_radius, s.CutoffFor(flags), p)) {
-				a_out.intensity = p.intensity * s.FactorFor(flags);
+			Params      p{};
+			if (Solve(F, a_radius, GetSettings().intensity, p)) {
+				a_out.intensity = p.intensity;
 				a_out.size = p.size;
 				a_out.cutoff = p.cutoff;
-			} else {
-				// F at or below the cutoff (a dimmed ref) or a degenerate size: keep the base shape,
-				// scale brightness by the vanilla fade ratio.
-				a_out.intensity = F > 0.0f ? a_ligh->fade * (F / a_base.fade) : 0.0f;
+			} else {  // ref dimmed to nothing
+				a_out.intensity = 0.0f;
 				a_out.size = a_ligh->data.fov;
 				a_out.cutoff = a_ligh->data.fallofExponent;
 			}

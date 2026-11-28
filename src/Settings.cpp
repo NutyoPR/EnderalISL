@@ -1,5 +1,4 @@
 #include "Settings.h"
-#include "ISL.h"
 
 namespace isl
 {
@@ -13,12 +12,8 @@ namespace isl
 			if (!out)
 				return;
 			out << "; Enderal ISL - restart the game after editing\n"
-				   "; Light level at which a light's reach ends. Lower = flatter curve that carries further.\n"
-				<< "cutoff=" << a_s.cutoff << '\n'
-				<< "; Brightness multiplier for converted regular lights\n"
+				<< "; Brightness multiplier on converted lights (1 = matches vanilla)\n"
 				<< "intensity=" << a_s.intensity << '\n'
-				<< "; Brightness multiplier for converted shadow-casting lights\n"
-				<< "shadowBoost=" << a_s.shadowBoost << '\n'
 				<< "; Re-solve placed lights that override radius (XRDS) or fade (XLIG) per reference\n"
 				<< "fixPlacedLights=" << (a_s.fixPlacedLights ? 1 : 0) << '\n';
 		}
@@ -48,28 +43,13 @@ namespace isl
 			const auto key = line.substr(0, eq);
 			const auto val = line.substr(eq + 1);
 			try {
-				if (key == "cutoff")
-					cutoff = std::clamp(std::stof(val), kMinCutoff, kMaxCutoff);
-				else if (key == "intensity")
-					intensity = std::clamp(std::stof(val), 0.1f, 16.0f);
-				else if (key == "shadowBoost")
-					shadowBoost = std::clamp(std::stof(val), 0.1f, 32.0f);
+				if (key == "intensity")
+					intensity = std::clamp(std::stof(val), 0.05f, 16.0f);
 				else if (key == "fixPlacedLights")
 					fixPlacedLights = val.starts_with('1') || val.starts_with('t');
 			} catch (...) {
 				logger::warn("Bad ini value: {}", line);
 			}
 		}
-	}
-
-	float Settings::CutoffFor(std::uint32_t a_flags) const
-	{
-		const float c = IsShadowCaster(a_flags) ? cutoff * kShadowCutoffRatio : cutoff;
-		return std::max(c, kMinCutoff);
-	}
-
-	float Settings::FactorFor(std::uint32_t a_flags) const
-	{
-		return IsShadowCaster(a_flags) ? shadowBoost : intensity;
 	}
 }

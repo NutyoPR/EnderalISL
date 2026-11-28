@@ -26,11 +26,20 @@ record's small radius. ISL Helper tries to re-solve such references by rewriting
 
 ## What this does
 
-1. **Base records** (on data load): the same radius-matched solve as ISL Helper. It keeps vanilla
-   peak brightness `F` and reach `r` at cutoff `c`: `s = sqrt(c r² / (1960 (F − c)))`,
-   `I = F s² / 8`. Spot lights, magic/projectile/explosion/hazard lights, Light Placer bases and
-   already-ISL records are left alone.
-2. **Placed lights** (every time a light is created): reads the engine's actual radius for that
+1. **Matching vanilla brightness.** ISL Helper's formula keeps vanilla brightness only at the
+   centre of the light (inside the bulb) and then falls off as 1/d², so by half the radius a
+   converted light is about 17% as bright as vanilla. That is the "smaller and weaker" look.
+   Enderal ISL fits the inverse-square curve to vanilla's `F (1 − (d/r)²)` across the whole
+   radius instead (least squares, area-weighted, with CS's edge fade included):
+   - source size: `1960 s² = 0.3 r²`
+   - intensity: fitted, around `0.36 F r² / 15680`
+   - reach: `r + 126` units, so CS's 252-unit edge fade ends on the vanilla radius
+   - result: about 1.2× vanilla at the centre, 0.65× at half radius, 0.42× at three quarters,
+     then a soft tail past vanilla's hard edge.
+2. **Base records** (on data load): every point light is converted this way. Spot lights,
+   magic/projectile/explosion/hazard lights, Light Placer bases and already-ISL records are
+   left alone.
+3. **Placed lights** (every time a light is created): reads the engine's actual radius for that
    reference and its real fade (base + `XLIG` offset), solves again, and writes intensity, size
    and cutoff straight into the NiLight fields CS reads. A detour on the engine's per-frame light
    update keeps the ratio through flicker, pulse and dimming. Nothing is written to forms or
@@ -42,10 +51,8 @@ record's small radius. ISL Helper tries to re-solve such references by rewriting
 
 | key | default | |
 |---|---|---|
-| `cutoff` | 0.05 | light level where a light's reach ends; shadow casters use 0.44× |
-| `intensity` | 1.0 | multiplier on regular converted lights |
-| `shadowBoost` | 8.0 | multiplier on shadow-casting converted lights |
-| `fixPlacedLights` | 1 | per-reference re-solve (set 0 to compare against plain base conversion) |
+| `intensity` | 1.0 | brightness multiplier on converted lights; reach stays the same |
+| `fixPlacedLights` | 1 | per-reference re-solve |
 
 ## Log
 
@@ -59,5 +66,5 @@ VS 2022, vcpkg with `VCPKG_ROOT` set, then `cmake --preset release && cmake --bu
 
 ## Credits
 
-Conversion math and exclusion rules from [ISL Helper SKSE](https://github.com/InTheBottle/SKSE-ISL)
+Exclusion rules from [ISL Helper SKSE](https://github.com/InTheBottle/SKSE-ISL)
 by Bottle (GPL-3.0). Hook IDs from Community Shaders and Light Placer. Licensed GPL-3.0.

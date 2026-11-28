@@ -141,13 +141,13 @@ namespace isl
 			const float F = ligh->fade;
 			const float r = static_cast<float>(ligh->data.radius);
 			Params p{};
-			if (!Solve(F, r, s.CutoffFor(flags), p)) {
+			if (!Solve(F, r, s.intensity, p)) {
 				++unsolvable;
 				continue;
 			}
 
 			g_bases.emplace(ligh->formID, BaseInfo{ F, r });
-			ligh->fade = p.intensity * s.FactorFor(flags);
+			ligh->fade = p.intensity;
 			ligh->data.fov = p.size;
 			ligh->data.fallofExponent = p.cutoff;
 			ligh->data.flags.set(static_cast<RE::TES_LIGHT_FLAGS>(kFlagInverseSquare));
